@@ -259,6 +259,12 @@ def build_parser() -> argparse.ArgumentParser:
     for sub in all_subs:
         _add_global_options(sub)
 
+    for sub in (sub_pr_review, sub_local, sub_scan):
+        sub.add_argument(
+            "--review-prompt", default=None, metavar="PATH",
+            help="Markdown rules file (overrides review.custom_prompt_file for this run)",
+        )
+
     # Version
     parser.add_argument("--version", "-v", action="version",
                         version=f"AI Code Review v{VERSION}")
@@ -361,6 +367,8 @@ def run_review(args: argparse.Namespace) -> int:
     config = ReviewConfig.load(config_path=getattr(args, "config", None))
 
     # Override configuration with CLI arguments
+    if getattr(args, "review_prompt", None) is not None:
+        config.custom_prompt_file = args.review_prompt
     if getattr(args, "verbosity", None):
         config.verbosity = args.verbosity
     if getattr(args, "model", None):

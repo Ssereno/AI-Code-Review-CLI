@@ -105,6 +105,31 @@ def test_build_parser_parses_pr_review_options() -> None:
     assert args.output == "review.md"
 
 
+@pytest.mark.parametrize("command", ["pr-review", "local", "local-review", "full-code-scan"])
+@pytest.mark.parametrize("prompt_path", [None, "rules/security review.md"])
+def test_review_prompt_option_overrides_config(mocker, review_config, command, prompt_path) -> None:
+    """Each review entry point should use CLI rules when supplied, or keep configured rules."""
+    review_config.custom_prompt_file = "configured-rules.md"
+    mocker.patch("src.ai_review.ReviewConfig.load", return_value=review_config)
+    workflow_name = {
+        "pr-review": "run_pr_review_workflow",
+        "local": "run_local_review_workflow",
+        "local-review": "run_local_review_workflow",
+        "full-code-scan": "run_full_code_scan_workflow",
+    }[command]
+    workflow = mocker.patch(f"src.ai_review.{workflow_name}", return_value=0)
+    argv = [command]
+    if prompt_path is not None:
+        argv.extend(["--review-prompt", prompt_path])
+
+    args = ai_review.build_parser().parse_args(argv)
+    assert ai_review.run_review(args) == 0
+
+    assert workflow.call_args.args[1].custom_prompt_file == (
+        prompt_path if prompt_path is not None else "configured-rules.md"
+    )
+
+
 def test_build_parser_applies_global_options_to_list_prs() -> None:
     """It should accept shared CLI options on the list-prs command too."""
     parser = ai_review.build_parser()
