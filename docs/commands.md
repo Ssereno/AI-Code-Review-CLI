@@ -14,6 +14,7 @@ Options:
 - `--detailed` / `--security`
 - `--max-files-per-bundle N` — overrides `review.max_files_per_bundle` from config.yaml
 - `--context`, `-c`
+- `--review-prompt PATH` — overrides `review.custom_prompt_file` for this run
 - `--format {terminal,markdown,json}`
 - `--output`, `-o`
 - `--no-color`
@@ -23,6 +24,18 @@ Options:
 - `--config`
 
 ## CLI Usage
+
+Select a Markdown rules file for an individual review. This option is available
+for `pr-review`, `local` (including `local-review`), and `full-code-scan`.
+
+```bash
+ai-review pr-review 123 --review-prompt "./rules/security review.md"
+```
+
+The CLI path takes precedence over `review.custom_prompt_file` in the YAML configuration.
+When omitted, the configured path is used, defaulting to `review_prompt.md`.
+Relative paths are resolved from the current working directory. If the selected
+file is missing or unreadable, the review proceeds without additional rules.
 
 ### Help
 
